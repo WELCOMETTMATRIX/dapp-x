@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project architecture
+- Use TanStack Start with URL-backed explorer filters so searches can be shared.
+- Keep the public, read-only protocol snapshot in src/data and its filtering logic in src/lib; the catalog does not require user accounts or a database.

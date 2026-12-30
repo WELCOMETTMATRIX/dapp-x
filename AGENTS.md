@@ -31,4 +31,5 @@ use the editor.
 
 ## Project architecture
 - Use TanStack Start with URL-backed explorer filters so searches can be shared.
-- Keep the public, read-only protocol snapshot in src/data and its filtering logic in src/lib; the catalog does not require user accounts or a database.
+- Keep the fixed public protocol snapshot in src/data and filtering in src/lib; store growing community submissions and private vote identifiers in Lovable Cloud, without user accounts.
+- Community writes use validated server functions; database uniqueness and an atomic vote trigger enforce browser-level deduplication and the listing threshold, not client counters.

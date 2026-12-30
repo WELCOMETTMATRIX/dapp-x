@@ -42,6 +42,7 @@ export function publicHttps(value: string) {
 export function canonicalWebsite(value: string) {
   const u = new URL(value);
   u.hash = "";
+  u.search = "";
   u.hostname = u.hostname.toLowerCase().replace(/^www\./, "");
   return u.href.replace(/\/$/, "");
 }
@@ -115,6 +116,8 @@ export function visibleLinks(links: CommunityDapp["links"]) {
   if (!links || typeof links !== "object" || Array.isArray(links)) return [];
   return Object.entries(links).filter(
     (entry): entry is [string, string] =>
-      typeof entry[1] === "string" && publicHttps(entry[1]) && entry[0] in socialLabels,
+      typeof entry[1] === "string" &&
+      publicHttps(entry[1]) &&
+      Object.hasOwn(socialLabels, entry[0]),
   );
 }

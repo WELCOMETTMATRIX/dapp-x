@@ -255,16 +255,18 @@ export function CommunityCards({
   const [message, setMessage] = useState("");
   const [copied, setCopied] = useState(false);
   const state = useMutation({ mutationFn: getState });
+  const [confirmedVotes, setConfirmedVotes] = useState<string[]>([]);
   const { mutate: initialize } = state;
   const ids = items.map((d) => d.id).join(",");
   useEffect(() => {
     if (voting) initialize({ data: { ids: ids ? ids.split(",") : [] } });
   }, [ids, voting, initialize]);
   const mutation = useMutation({
-    mutationFn: vote,
-    onSuccess: (result) => {
+    mutationFn: (variables: { data: { id: string } }) => vote(variables),
+    onSuccess: (result, variables) => {
       setMessage(result.message);
       if (result.ok) {
+        setConfirmedVotes((previous) => [...new Set([...previous, variables.data.id])]);
         void client.invalidateQueries({ queryKey: ["community"] });
         initialize({ data: { ids: ids ? ids.split(",") : [] } });
       }
@@ -276,7 +278,7 @@ export function CommunityCards({
     mutation.mutate({ data: { id } });
   };
   const voteButton = (d: CommunityDapp) => {
-    const voted = state.data?.ids.includes(d.id);
+    const voted = state.data?.ids.includes(d.id) || confirmedVotes.includes(d.id);
     return (
       <button
         className={`vote-button ${voted ? "voted" : ""}`}
@@ -298,9 +300,11 @@ export function CommunityCards({
   };
   return (
     <>
-      {(message || mutation.isError || state.data?.error) && (
+      {(message || mutation.isError || state.isError || state.data?.error) && (
         <p role="status" className="community-notice">
-          {message || state.data?.error || "Your vote could not be saved. Please try again."}
+          {message ||
+            state.data?.error ||
+            "Voting could not connect. Refresh the page to try again."}
         </p>
       )}
       <div className="community-grid">

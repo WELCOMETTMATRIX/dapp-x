@@ -57,6 +57,28 @@ export type Database = {
         }
         Relationships: []
       }
+      community_request_limits: {
+        Row: {
+          action: string
+          actor_hash: string
+          requests: number
+          window_started_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_hash: string
+          requests?: number
+          window_started_at?: string
+        }
+        Update: {
+          action?: string
+          actor_hash?: string
+          requests?: number
+          window_started_at?: string
+        }
+        Relationships: []
+      }
       community_votes: {
         Row: {
           community_dapp_id: string
@@ -91,6 +113,10 @@ export type Database = {
     Functions: {
       cast_community_vote: {
         Args: { p_dapp_id: string; p_voter_hash: string }
+        Returns: boolean
+      }
+      check_community_limit: {
+        Args: { p_action: string; p_actor_hash: string }
         Returns: boolean
       }
     }
